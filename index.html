@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Calculator App</title>
+  <style>
+    body {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+      background: linear-gradient(135deg, #74ebd5 0%, #ACB6E5 100%);
+      font-family: 'Segoe UI', Arial, sans-serif;
+      transition: background 0.4s, color 0.4s;
+    }
+
+    body.dark {
+      background: linear-gradient(135deg, #1e272e 0%, #485563 100%);
+      color: #eee;
+    }
+
+    .container {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 30px;
+      width: 90%;
+      max-width: 1200px;
+    }
+
+    header {
+      flex: 1;
+      text-shadow: 1px 1px 4px rgba(0,0,0,0.25);
+    }
+    header h1 {
+      font-size: 2.5rem;
+      margin: 0 0 10px 0;
+    }
+    header p {
+      font-size: 1.2rem;
+      margin: 0 0 20px 0;
+    }
+
+    /* Glass style */
+    .glass {
+      background: rgba(255, 255, 255, 0.15);
+      backdrop-filter: blur(15px);
+      -webkit-backdrop-filter: blur(15px);
+      border-radius: 18px;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.25);
+      transition: background 0.4s, box-shadow 0.4s;
+    }
+    body.dark .glass {
+      background: rgba(0,0,0,0.25);
+      box-shadow: 0 6px 20px rgba(255,255,255,0.08);
+    }
+
+    .calculator {
+      flex: 1;
+      max-width: 350px;
+      padding: 25px;
+    }
+
+    #display {
+      width: 100%;
+      height: 60px;
+      font-size: 1.6rem;
+      margin-bottom: 20px;
+      text-align: right;
+      padding: 12px;
+      border: none;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.3);
+      outline: none;
+      overflow-x: auto;
+      transition: background 0.3s, color 0.3s;
+    }
+
+    body.dark #display {
+      background: rgba(0, 0, 0, 0.4);
+      color: #f1f1f1;
+    }
+
+    .buttons {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+
+    button {
+      padding: 18px;
+      font-size: 1.2rem;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      background: rgba(255,255,255,0.6);
+      transition: all 0.25s ease-in-out;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.15);
+    }
+    button:hover {
+      background: rgba(255,255,255,0.9);
+      transform: scale(1.07);
+    }
+    button:active {
+      transform: scale(0.92);
+    }
+
+    .operator {
+      background: #ff9f43;
+      color: white;
+      font-weight: bold;
+    }
+    .equal {
+      grid-column: span 2;
+      background: #10ac84;
+      color: white;
+      font-weight: bold;
+    }
+    .clear {
+      background: #ee5253;
+      color: white;
+      font-weight: bold;
+    }
+
+    /* History log */
+    .history {
+      flex: 1;
+      max-width: 300px;
+      padding: 20px;
+      color: inherit;
+    }
+    .history h2 {
+      margin-top: 0;
+    }
+    .history-list {
+      max-height: 250px;
+      overflow-y: auto;
+      padding: 10px;
+    }
+    .history-list p {
+      margin: 6px 0;
+      padding: 8px 12px;
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 8px;
+      animation: slideIn 0.4s ease;
+    }
+
+    @keyframes slideIn {
+      from { transform: translateX(30px); opacity: 0; }
+      to { transform: translateX(0); opacity: 1; }
+    }
+
+    /* Toggle button */
+    .toggle-btn {
+      margin-top: 10px;
+      padding: 10px 20px;
+      font-size: 1rem;
+      border: none;
+      border-radius: 10px;
+      background: #576574;
+      color: white;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+    .toggle-btn:hover {
+      background: #2d3436;
+      transform: scale(1.05);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Simple Calculator</h1>
+      <p>Perform basic arithmetic operations with ease</p>
+      <button class="toggle-btn" onclick="toggleTheme()" id="themeBtn">🌙 Dark Mode</button>
+    </header>
+
+    <div class="calculator glass">
+      <input type="text" id="display" disabled>
+      <div class="buttons">
+        <button class="clear" onclick="clearDisplay()">C</button>
+        <button onclick="append('%')">%</button>
+        <button onclick="append('/')" class="operator">÷</button>
+        <button onclick="append('*')" class="operator">×</button>
+
+        <button onclick="append('7')">7</button>
+        <button onclick="append('8')">8</button>
+        <button onclick="append('9')">9</button>
+        <button onclick="append('-')" class="operator">-</button>
+
+        <button onclick="append('4')">4</button>
+        <button onclick="append('5')">5</button>
+        <button onclick="append('6')">6</button>
+        <button onclick="append('+')" class="operator">+</button>
+
+        <button onclick="append('1')">1</button>
+        <button onclick="append('2')">2</button>
+        <button onclick="append('3')">3</button>
+        <button onclick="calculate()" class="equal">=</button>
+
+        <button onclick="append('0')">0</button>
+        <button onclick="append('.')">.</button>
+      </div>
+    </div>
+
+    <div class="history glass">
+      <h2>📜 History Log</h2>
+      <div class="history-list" id="historyList"></div>
+      <button class="toggle-btn" onclick="clearHistory()">🗑 Clear History</button>
+    </div>
+  </div>
+
+  <script>
+    let display = document.getElementById('display');
+    let themeBtn = document.getElementById('themeBtn');
+    let historyList = document.getElementById('historyList');
+    let history = [];
+
+    function append(value) {
+      display.value += value;
+    }
+
+    function clearDisplay() {
+      display.value = '';
+    }
+
+    function calculate() {
+      try {
+        let result = eval(display.value);
+        history.unshift(display.value + " = " + result);
+        updateHistory();
+        display.value = result;
+      } catch {
+        display.value = 'Error';
+      }
+    }
+
+    function updateHistory() {
+      historyList.innerHTML = "";
+      history.slice(0, 10).forEach(item => {
+        let p = document.createElement("p");
+        p.textContent = item;
+        historyList.appendChild(p);
+      });
+    }
+
+    function clearHistory() {
+      history = [];
+      historyList.innerHTML = "";
+    }
+
+    function toggleTheme() {
+      document.body.classList.toggle('dark');
+      themeBtn.textContent = document.body.classList.contains('dark') 
+        ? "☀️ Light Mode" 
+        : "🌙 Dark Mode";
+    }
+  </script>
+</body>
+</html>
